@@ -92,7 +92,7 @@
                             <div class="step-num">2</div>
                             <div class="step-text">
                                 <strong>调整分割</strong>
-                                <p>拖动红色实线确定 A4 分割位置</p>
+                                <p>先校正方向（可选），选择两栏/三栏后拖动红色实线确定每栏分割位置</p>
                             </div>
                         </div>
                         <div class="step-item">
@@ -115,8 +115,45 @@
                 <div class="panel-divider"></div>
 
                 <div class="panel-section">
+                    <h3><span class="material-icons">rotate_right</span> 页面方向</h3>
+                    <div class="tools-grid">
+                        <p id="selectionInfo" class="sub-label" aria-live="polite">请先导入文件</p>
+                        <div class="btn-group">
+                            <button id="selectAllPagesBtn" class="btn secondary" disabled>全选页面</button>
+                            <button id="clearPageSelectionBtn" class="btn secondary" disabled>取消选择</button>
+                        </div>
+                        <div class="btn-group">
+                            <button id="rotateLeftBtn" class="btn secondary" disabled title="向左旋转 90°">
+                                <span class="material-icons" aria-hidden="true">rotate_left</span> 左转 90°
+                            </button>
+                            <button id="rotateRightBtn" class="btn secondary" disabled title="向右旋转 90°">
+                                <span class="material-icons" aria-hidden="true">rotate_right</span> 右转 90°
+                            </button>
+                        </div>
+                        <div class="btn-group">
+                            <button id="flipHorizontalBtn" class="btn secondary" disabled>
+                                <span class="material-icons" aria-hidden="true">flip</span> 水平翻转
+                            </button>
+                            <button id="flipVerticalBtn" class="btn secondary" disabled>
+                                <span class="material-icons flip-vertical-icon" aria-hidden="true">flip</span> 垂直翻转
+                            </button>
+                        </div>
+                        <button id="resetPageTransformBtn" class="btn secondary" disabled>恢复原始方向</button>
+                        <p class="helper-text">未勾选时调整当前页；勾选左侧页面可批量调整。先校正方向，再拖动分割线；导出保留全部页面。</p>
+                    </div>
+                </div>
+
+                <div class="panel-section">
                     <h3>🛠️ 编辑工具</h3>
                     <div class="tools-grid">
+                        <div class="control-row">
+                            <label class="sub-label" for="columnCountSelect">分栏数量</label>
+                            <select id="columnCountSelect" class="select-input compact-select" disabled>
+                                <option value="2" selected>两栏</option>
+                                <option value="3">三栏</option>
+                            </select>
+                        </div>
+
                         <button id="toggleSealLineBtn" class="btn secondary" disabled>
                             <span class="material-icons">format_shapes</span> 去除密封线
                         </button>
@@ -146,8 +183,9 @@
                         <label class="sub-label" for="exportFitSelect">导出尺寸</label>
                         <select id="exportFitSelect" class="select-input">
                             <option value="a4-fit" selected>标准 A4（等比留白）</option>
-                            <option value="a4-fill">标准 A4（拉伸填满）</option>
+                            <option value="a4-trim">标准 A4（去白边等比放大）</option>
                             <option value="wysiwyg">原始裁剪尺寸（所见即所得）</option>
+                            <option value="a4-fill">标准 A4（拉伸填满，会变形）</option>
                         </select>
                     </div>
 

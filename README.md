@@ -14,7 +14,8 @@
 ### ✨ Key Features
 
 *   **Smart Import**: Supports drag-and-drop for A3 PDFs or images (JPG/PNG).
-*   **Visual Splitting**: Provides an intuitive red splitter line to manually adjust the cut position between pages.
+*   **Page Orientation**: Rotate pages left/right in 90° steps, flip horizontally/vertically, or restore the original orientation. Use thumbnail checkboxes or Select All for batch adjustments. Preview, thumbnails, and exports share the same orientation; exporting keeps all pages.
+*   **Visual Splitting**: Supports two- or three-column layouts, with draggable red splitter lines to adjust each cut position.
 *   **Seal Line Removal**:
     *   Dedicated "Remove Seal Line" mode.
     *   **Smart Detection**: Odd pages default to left, even pages default to right.
@@ -22,7 +23,7 @@
 *   **Batch Application**:
     *   **Apply to Same Type**: One-click apply settings to all Odd or all Even pages.
     *   **Apply to All**: Apply current configuration to every page.
-*   **HD Export**: Generates high-quality A4 PDF documents using `jsPDF`, with selectable page-fit modes (standard A4 with margins, stretch-to-fill, or original crop size).
+*   **HD Export**: Generates high-quality A4 PDF documents using `jsPDF`, with selectable page-fit modes (standard A4 with margins, auto-trim uniform scaling, stretch-to-fill, or original crop size).
 *   **Responsive Design**: Works perfectly on both PC and mobile devices.
 
 ### 🚀 Quick Start
@@ -42,7 +43,8 @@ Open the local URL shown in the terminal (usually `http://localhost:5173`).
 #### 3. How to Use
 1.  **Import**: Click "Select File" or drag your file into the workspace.
 2.  **Adjust**:
-    *   Move the **Red Line** to set the A4 split position.
+    *   Correct the page orientation first if needed. With no pages checked, orientation tools affect the current page; check thumbnails to adjust multiple pages.
+    *   Choose **two or three columns**, then move the **Red Lines** to set each cut position.
     *   Click "**Remove Seal Line**" to add a cut-off area if needed (draggable).
 3.  **Batch**: Use "Same Type" or "All Pages" buttons to apply your settings to other pages.
 4.  **Export**: Click "Export as PDF (A4)" to download your processed file.
@@ -58,7 +60,8 @@ Open the local URL shown in the terminal (usually `http://localhost:5173`).
 ### ✨ 核心功能
 
 *   **智能导入**：支持拖拽上传 A3 PDF 文件或图片（JPG/PNG）。
-*   **可视化分割**：提供直观的红色分割线，可手动调整左右页面的分割位置。
+*   **页面方向**：支持左转 / 右转 90°、水平 / 垂直翻转和恢复原始方向。可通过缩略图勾选或全选批量调整；预览、缩略图和导出方向一致，导出保留全部页面。
+*   **可视化分割**：支持两栏 / 三栏版面，每条红色分割线均可拖动调整切割位置。
 *   **密封线处理**：
     *   支持“去除密封线”模式。
     *   **智能识别**：奇数页默认在左侧，偶数页默认在右侧。
@@ -66,7 +69,7 @@ Open the local URL shown in the terminal (usually `http://localhost:5173`).
 *   **批量应用**：
     *   **同类页**：一键应用当前配置到所有奇数页或所有偶数页。
     *   **所有页**：一键应用到文档所有页面。
-*   **高清导出**：基于 `jsPDF` 生成高质量的 A4 PDF 文档，并可选择导出尺寸适配方式（标准A4等比留白 / 拉伸填满 / 原始裁剪尺寸）。
+*   **高清导出**：基于 `jsPDF` 生成高质量的 A4 PDF 文档，并可选择导出尺寸适配方式（标准A4等比留白 / 去白边等比放大 / 拉伸填满 / 原始裁剪尺寸）。
 *   **响应式设计**：完美适配 PC 和移动端操作，手机上也能轻松处理试卷。
 
 ### 🚀 快速开始
@@ -85,7 +88,8 @@ npm run dev
 #### 3. 使用流程
 1.  **导入**：点击“选择文件”或直接拖拽文件到工作区。
 2.  **调整**：
-    *   移动红色**分割线**确定左右分页界限。
+    *   先校正页面方向（可选）：未勾选时调整当前页；勾选左侧缩略图后可批量旋转或翻转。
+    *   选择**两栏 / 三栏**，再移动红色**分割线**确定各栏分页界限。
     *   若有密封线需要去除，点击“去除密封线”，调整灰色虚线区域。
 3.  **批量**：调整好一页后，点击“同类页”或“所有页”将配置应用到其他页面。
 4.  **导出**：点击底部的“导出为 PDF (A4)”，文件将自动下载。
@@ -111,9 +115,13 @@ npm run dev
 │   ├── state.js        # State Management
 │   ├── dom.js          # DOM Elements
 │   ├── file-handler.js # File Upload & Processing
-│   ├── viewer.js       # Canvas Rendering
+│   ├── page-renderer.js # Orientation & Canvas Rendering
+│   ├── page-tools.js   # Page Selection & Transform Actions
+│   ├── viewer.js       # Canvas & Thumbnail Rendering
 │   ├── editor.js       # Split/Seal Line Logic
+│   ├── split-utils.js  # Column Split/Slice & Auto-Trim Math
 │   └── exporter.js     # PDF Export Logic
+├── tests/              # Unit Tests
 └── DEPLOY.md           # Deployment Guide
 ```
 
@@ -124,6 +132,11 @@ npm run dev
 MIT License
 
 ## 📅 Changelog / 更新日志
+
+### 2026-12-17 (Page Orientation, Three-Column Support & Auto-Trim / 页面方向、三栏支持与去白边放大)
+- **Page Orientation**: Added per-page 90° left/right rotation, horizontal/vertical flipping, reset, and thumbnail checkbox batch selection; preview, thumbnails, and export (including auto-trim boundary detection) share the exact same transformed coordinates. 新增单页与批量 90° 旋转、水平/垂直翻转与恢复原始方向，预览、缩略图及导出（含去白边边界检测）保持方向完全一致。
+- **Multi-Column Splitting**: Added a column-count selector (two or three columns) with draggable, neighbor-clamped split lines and sliver filtering. 新增两栏 / 三栏选择，每条分割线可独立拖动且不会越过相邻分割线或产生极窄切片。
+- **Auto-Trim Uniform Scaling**: Added an "标准 A4（去白边等比放大）" export mode that detects per-slice content bounds (handling transparent PNGs properly), preserves blank slices without dropping pages, keeps a 6 mm print-safe margin, and scales all pages uniformly without distortion. 新增“去白边等比放大”导出模式，兼容透明背景、保留空白页防止缺页并预留 6mm 打印安全边距，全文档统一比例缩放不变形。
 
 ### 2026-06-20 (Export Fit Modes / 导出尺寸适配)
 - **Selectable Export Fit**: Added an "导出尺寸" selector with three modes — **Standard A4 (fit, with margins)** [default], **Standard A4 (stretch to fill)**, and **Original crop size (WYSIWYG)**. Dragging the split line off-center no longer forces non-A4 pages unless you choose WYSIWYG. 新增"导出尺寸"选择器：标准A4等比留白(默认)、标准A4拉伸填满、原始裁剪尺寸；切割线偏离中心也能稳定输出标准 A4。

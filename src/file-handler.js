@@ -12,22 +12,23 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${version
  * 支持 PDF 和 图片格式
  */
 export async function handleFileUpload(e) {
+    if (state.isExporting) return;
     const file = e.target.files[0];
     if (!file) return;
 
-    resetState();
-    state.fileName = file.name.replace(/\.[^/.]+$/, "");
-
-    if (file.type === 'application/pdf') {
-        state.isPdf = true;
-    } else if (file.type.startsWith('image/')) {
-        state.isPdf = false;
-    } else {
+    const isPdf = file.type === 'application/pdf';
+    const isImage = file.type.startsWith('image/');
+    if (!isPdf && !isImage) {
         alert('不支持的文件格式，请上传 PDF 或图片文件');
         return;
     }
 
+    resetState();
+    state.fileName = file.name.replace(/\.[^/.]+$/, "");
+    state.isPdf = isPdf;
+
     elements.thumbnailsPanel.innerHTML = '';
+    updatePageControls();
     elements.emptyState.style.display = 'none';
 
     // 显示缩略图面板（之前隐藏的）
@@ -35,12 +36,6 @@ export async function handleFileUpload(e) {
     if (leftPanel) {
         leftPanel.style.display = 'flex';
     }
-
-    // 启用相关按钮（已确认是受支持的文件类型）
-    elements.toggleSealLineBtn.disabled = false;
-    elements.exportBtn.disabled = false;
-    elements.applyToTypeBtn.disabled = false;
-    elements.applyToAllBtn.disabled = false;
 
     if (state.isPdf) {
         const arrayBuffer = await file.arrayBuffer();
@@ -83,16 +78,7 @@ function loadImage(file) {
         state.pdfDoc = null;
 
         updatePageControls();
-        // 生成简单的图片缩略图
-        elements.thumbnailsPanel.innerHTML = '';
-        const thumb = document.createElement('div');
-        thumb.className = 'thumbnail-item active';
-        const img = document.createElement('img');
-        img.src = state.fileData;
-        img.style.width = '100%';
-        thumb.appendChild(img);
-        elements.thumbnailsPanel.appendChild(thumb);
-
+        renderThumbnails();
         renderCurrentPage();
     };
     reader.readAsDataURL(file);
