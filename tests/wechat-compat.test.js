@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSupportedFile, isWeChatBrowser, shouldRerenderOnResize } from '../src/wechat-compat.js';
+import { configureFileInputForBrowser, isSupportedFile, isWeChatBrowser, shouldRerenderOnResize } from '../src/wechat-compat.js';
 
 test('isWeChatBrowser 正确识别 iOS、Android 和桌面端微信 UserAgent', () => {
     const iosWeChat =
@@ -80,4 +80,31 @@ test('shouldRerenderOnResize 在移动端忽略仅高度变化，避免微信滚
     assert.equal(shouldRerenderOnResize(1280, 800, 1280, 800), false);
     assert.equal(shouldRerenderOnResize(1280, 800, 1280, 720), true);
     assert.equal(shouldRerenderOnResize(1280, 800, 1024, 800), true);
+});
+
+test('configureFileInputForBrowser 仅在微信内置浏览器中移除 accept 属性', () => {
+    const createMockInput = () => {
+        const attrs = new Map([['accept', 'application/pdf,image/*']]);
+        return {
+            getAttribute: (name) => attrs.get(name),
+            removeAttribute: (name) => attrs.delete(name)
+        };
+    };
+
+    const wechatInput = createMockInput();
+    configureFileInputForBrowser(
+        wechatInput,
+        'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Mobile MicroMessenger/8.0.44'
+    );
+    assert.equal(wechatInput.getAttribute('accept'), undefined);
+
+    const chromeInput = createMockInput();
+    configureFileInputForBrowser(
+        chromeInput,
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/123.0.0.0 Safari/537.36'
+    );
+    assert.equal(chromeInput.getAttribute('accept'), 'application/pdf,image/*');
+
+    assert.doesNotThrow(() => configureFileInputForBrowser(null, 'MicroMessenger/8.0'));
+    assert.doesNotThrow(() => configureFileInputForBrowser(undefined, 'MicroMessenger/8.0'));
 });

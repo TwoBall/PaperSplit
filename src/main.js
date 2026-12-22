@@ -5,7 +5,7 @@ import { changePage, renderCurrentPage } from './viewer.js';
 import { toggleSealLine, applySplitToType, applySplitToAll, setColumnCount } from './editor.js';
 import { exportPdf } from './exporter.js';
 import { selectAllPages, transformPages } from './page-tools.js';
-import { disableWeChatFontScaling, isWeChatBrowser, shouldRerenderOnResize } from './wechat-compat.js';
+import { configureFileInputForBrowser, disableWeChatFontScaling, isWeChatBrowser, shouldRerenderOnResize } from './wechat-compat.js';
 
 /**
  * 初始化所有事件监听器
@@ -35,7 +35,8 @@ function initEventListeners() {
     elements.applyToAllBtn.addEventListener('click', () => applySplitToAll());
     elements.exportBtn.addEventListener('click', exportPdf);
 
-    // 微信内置浏览器适配：禁止字体缩放、显示引导提示条与导出弹窗关闭逻辑
+    // 微信内置浏览器适配：移除 accept 以允许选 PDF、禁止字体缩放、显示引导提示条与导出弹窗关闭逻辑
+    configureFileInputForBrowser(elements.fileInput);
     disableWeChatFontScaling();
     if (isWeChatBrowser() && elements.wechatBanner) {
         elements.wechatBanner.classList.remove('hidden');

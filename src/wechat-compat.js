@@ -46,6 +46,20 @@ export function shouldRerenderOnResize(prevWidth, prevHeight, nextWidth, nextHei
 }
 
 /**
+ * 在微信内置浏览器中移除文件输入框的 accept 属性
+ * Android 微信对混合 accept="application/pdf,image/*" 会强制走拍照/相册而屏蔽 PDF，
+ * 移除 accept 后可正常拉起系统文件管理器，再由 isSupportedFile() 校验文件类型
+ * @param {{ removeAttribute?: (name: string) => void } | null | undefined} inputEl
+ * @param {string} [ua]
+ */
+export function configureFileInputForBrowser(inputEl, ua) {
+    if (!inputEl || typeof inputEl.removeAttribute !== 'function') return;
+    if (isWeChatBrowser(ua)) {
+        inputEl.removeAttribute('accept');
+    }
+}
+
+/**
  * 禁用微信内置浏览器字体缩放（防止关怀模式/大字体设置撑坏布局）
  */
 export function disableWeChatFontScaling() {
