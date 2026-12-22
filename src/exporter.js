@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import { state } from './state.js';
 import { elements } from './dom.js';
 import { getPageConfig } from './editor.js';
@@ -20,6 +19,23 @@ const DETECT_SCALE = 0.5;
 const DETECT_MAX_IMAGE_SIDE = 900;
 
 let lastWechatBlobUrl = null;
+let jspdfPromise = null;
+
+/**
+ * 按需动态加载 jsPDF，避免阻塞首屏交互
+ * 加载失败时清空缓存，便于用户重试
+ */
+async function loadJsPdf() {
+    if (!jspdfPromise) {
+        jspdfPromise = import('jspdf')
+            .then((mod) => mod.jsPDF)
+            .catch((error) => {
+                jspdfPromise = null;
+                throw error;
+            });
+    }
+    return jspdfPromise;
+}
 
 /**
  * 渲染用于导出的高清、方向已校正 Canvas
@@ -105,6 +121,9 @@ export async function exportPdf() {
     const fit = elements.exportFitSelect ? elements.exportFitSelect.value : 'a4-fit';
 
     try {
+        // 并行按需加载 jsPDF，避免与首页渲染/去白边扫描串行等待
+        const jsPdfPromise = loadJsPdf();
+
         // 延迟创建：首页尺寸需贴合第一片裁剪区域 (所见即所得)
         let doc = null;
 
@@ -205,7 +224,8 @@ export async function exportPdf() {
                 }
 
                 if (!doc) {
-                    doc = new jsPDF({ unit: 'mm', orientation, format: [pageWidth, pageHeight] });
+                    const JsPDF = await jsPdfPromise;
+                    doc = new JsPDF({ unit: 'mm', orientation, format: [pageWidth, pageHeight] });
                 } else {
                     doc.addPage([pageWidth, pageHeight], orientation);
                 }

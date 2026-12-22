@@ -36,7 +36,7 @@
 
             <!-- Central Navigation -->
             <div class="top-nav-controls">
-                <button id="changeFileBtn" class="btn secondary small-btn" title="更换文件">
+                <button id="changeFileBtn" type="button" class="btn secondary small-btn" title="更换文件">
                     <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z" />
                     </svg>
@@ -93,7 +93,7 @@
                         </svg>
                         <h3>点击上传或拖拽文件</h3>
                         <p class="sub-text">支持 A3 PDF 或图片文件</p>
-                        <button id="uploadBtn" class="btn primary large-btn">
+                        <button id="uploadBtn" type="button" class="btn primary large-btn">
                             选择文件
                         </button>
                     </div>
@@ -221,8 +221,8 @@
                 <div class="spacer"></div>
 
                 <div class="panel-section footer-actions">
-                    <!-- Hidden File Input (avoid display:none for Android WeChat WebView compatibility) -->
-                    <input type="file" id="fileInput" class="sr-only-input" accept=".pdf,application/pdf,image/*">
+                    <!-- Hidden File Input -->
+                    <input type="file" id="fileInput" accept="application/pdf,image/*" hidden>
 
                     <div class="export-options">
                         <label class="sub-label" for="exportFitSelect">导出尺寸</label>
