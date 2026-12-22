@@ -3,46 +3,67 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no, email=no">
     <title>PaperSplit - A3 试卷拆分</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
     <div class="app-container">
+        <!-- 微信内置浏览器提示栏（仅在 MicroMessenger 环境显示） -->
+        <div id="wechatBanner" class="wechat-banner hidden" role="status">
+            <svg class="ui-icon wechat-banner-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+            </svg>
+            <span class="wechat-banner-text">微信内置浏览器可能限制直接下载 PDF，建议点击右上角「···」在浏览器中打开</span>
+            <button id="closeWechatBannerBtn" type="button" class="wechat-banner-close" aria-label="关闭提示">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </svg>
+            </button>
+        </div>
+
         <!-- 顶部只保留 Logo 和 用户信息 -->
         <header class="navbar">
             <div class="branding">
-                <span class="material-icons logo-icon">content_cut</span>
+                <svg class="ui-icon logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z" />
+                </svg>
                 <span class="logo-text">PaperSplit</span>
             </div>
 
             <!-- Central Navigation -->
             <div class="top-nav-controls">
                 <button id="changeFileBtn" class="btn secondary small-btn" title="更换文件">
-                    <span class="material-icons">folder_open</span> 切换文件
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z" />
+                    </svg>
+                    <span>切换文件</span>
                 </button>
                 <div class="v-divider"></div>
                 <div class="page-nav-compact">
-                    <button id="prevPageBtn" class="btn icon-only" disabled>
-                        <span class="material-icons">chevron_left</span>
+                    <button id="prevPageBtn" class="btn icon-only" aria-label="上一页" disabled>
+                        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+                        </svg>
                     </button>
                     <span id="pageInfo" class="page-number-display">0 / 0</span>
-                    <button id="nextPageBtn" class="btn icon-only" disabled>
-                        <span class="material-icons">chevron_right</span>
+                    <button id="nextPageBtn" class="btn icon-only" aria-label="下一页" disabled>
+                        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+                        </svg>
                     </button>
                 </div>
             </div>
 
             <div class="user-profile">
-                <a href="https://github.com/TwoBall/PaperSplit" target="_blank" class="user-badge"
+                <a href="https://github.com/TwoBall/PaperSplit" target="_blank" rel="noopener" class="user-badge"
                     style="text-decoration: none;" title="View on GitHub">
-                    <span class="material-icons">code</span>
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z" />
+                    </svg>
                     <span class="username">GitHub</span>
                 </a>
             </div>
@@ -59,13 +80,17 @@
             <section class="center-panel" id="canvasContainer">
                 <!-- 拖拽遮罩 -->
                 <div id="dragOverlay" class="drag-overlay hidden">
-                    <span class="material-icons">cloud_upload</span>
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                    </svg>
                     <p>释放文件以上传</p>
                 </div>
 
                 <div id="canvasWrapper" class="canvas-wrapper">
                     <div class="empty-state" id="emptyState">
-                        <span class="material-icons">cloud_upload</span>
+                        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" />
+                        </svg>
                         <h3>点击上传或拖拽文件</h3>
                         <p class="sub-text">支持 A3 PDF 或图片文件</p>
                         <button id="uploadBtn" class="btn primary large-btn">
@@ -115,7 +140,12 @@
                 <div class="panel-divider"></div>
 
                 <div class="panel-section">
-                    <h3><span class="material-icons">rotate_right</span> 页面方向</h3>
+                    <h3>
+                        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z" />
+                        </svg>
+                        <span>页面方向</span>
+                    </h3>
                     <div class="tools-grid">
                         <p id="selectionInfo" class="sub-label" aria-live="polite">请先导入文件</p>
                         <div class="btn-group">
@@ -124,18 +154,30 @@
                         </div>
                         <div class="btn-group">
                             <button id="rotateLeftBtn" class="btn secondary" disabled title="向左旋转 90°">
-                                <span class="material-icons" aria-hidden="true">rotate_left</span> 左转 90°
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z" />
+                                </svg>
+                                <span>左转 90°</span>
                             </button>
                             <button id="rotateRightBtn" class="btn secondary" disabled title="向右旋转 90°">
-                                <span class="material-icons" aria-hidden="true">rotate_right</span> 右转 90°
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z" />
+                                </svg>
+                                <span>右转 90°</span>
                             </button>
                         </div>
                         <div class="btn-group">
                             <button id="flipHorizontalBtn" class="btn secondary" disabled>
-                                <span class="material-icons" aria-hidden="true">flip</span> 水平翻转
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M15 21h2v-2h-2v2zm4-12h2V7h-2v2zM3 5v14c0 1.1.9 2 2 2h4v-2H5V5h4V3H5c-1.1 0-2 .9-2 2zm16-2v2h2c0-1.1-.9-2-2-2zm-8 20h2V1h-2v22zm8-6h2v-2h-2v2zM15 5h2V3h-2v2zm4 8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2z" />
+                                </svg>
+                                <span>水平翻转</span>
                             </button>
                             <button id="flipVerticalBtn" class="btn secondary" disabled>
-                                <span class="material-icons flip-vertical-icon" aria-hidden="true">flip</span> 垂直翻转
+                                <svg class="ui-icon flip-vertical-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M15 21h2v-2h-2v2zm4-12h2V7h-2v2zM3 5v14c0 1.1.9 2 2 2h4v-2H5V5h4V3H5c-1.1 0-2 .9-2 2zm16-2v2h2c0-1.1-.9-2-2-2zm-8 20h2V1h-2v22zm8-6h2v-2h-2v2zM15 5h2V3h-2v2zm4 8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2z" />
+                                </svg>
+                                <span>垂直翻转</span>
                             </button>
                         </div>
                         <button id="resetPageTransformBtn" class="btn secondary" disabled>恢复原始方向</button>
@@ -155,7 +197,10 @@
                         </div>
 
                         <button id="toggleSealLineBtn" class="btn secondary" disabled>
-                            <span class="material-icons">format_shapes</span> 去除密封线
+                            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M23 7V1h-6v2H7V1H1v6h2v10H1v6h6v-2h10v2h6v-6h-2V7h2zM3 3h2v2H3V3zm2 18H3v-2h2v2zm12-2H7v-2H5V7h2V5h10v2h2v10h-2v2zm4 2h-2v-2h2v2zM19 5V3h2v2h-2zm-5.27 9h-3.49l-.73 2H7.89l3.4-9h1.4l3.41 9h-1.63l-.74-2zm-3.04-1.26h2.61L12 8.91l-1.31 3.83z" />
+                            </svg>
+                            <span>去除密封线</span>
                         </button>
 
                         <div class="application-group">
@@ -176,8 +221,8 @@
                 <div class="spacer"></div>
 
                 <div class="panel-section footer-actions">
-                    <!-- Hidden File Input -->
-                    <input type="file" id="fileInput" accept="application/pdf,image/*" hidden>
+                    <!-- Hidden File Input (avoid display:none for Android WeChat WebView compatibility) -->
+                    <input type="file" id="fileInput" class="sr-only-input" accept=".pdf,application/pdf,image/*">
 
                     <div class="export-options">
                         <label class="sub-label" for="exportFitSelect">导出尺寸</label>
@@ -190,11 +235,30 @@
                     </div>
 
                     <button id="exportBtn" class="btn success full-width large shadow-btn" disabled>
-                        <span class="material-icons">save_alt</span> 导出为 PDF (A4)
+                        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2z" />
+                        </svg>
+                        <span>导出为 PDF (A4)</span>
                     </button>
                 </div>
             </aside>
         </main>
+
+        <!-- 微信导出引导弹窗 -->
+        <div id="wechatExportModal" class="wechat-modal hidden" role="dialog" aria-modal="true"
+            aria-labelledby="wechatExportModalTitle">
+            <div class="wechat-modal-card">
+                <h3 id="wechatExportModalTitle">PDF 已生成</h3>
+                <p id="wechatExportFileName" class="wechat-modal-filename"></p>
+                <p class="wechat-modal-desc">
+                    微信内置浏览器通常会拦截直接下载文件。可先尝试点击下方按钮预览或保存；若无法保存，请点击右上角「···」选择「在默认浏览器中打开」后再导出。
+                </p>
+                <div class="wechat-modal-actions">
+                    <a id="wechatPreviewLink" class="btn primary" target="_blank" rel="noopener">预览 / 尝试保存 PDF</a>
+                    <button id="closeWechatExportModalBtn" type="button" class="btn secondary">关闭</button>
+                </div>
+            </div>
+        </div>
     </div>
     <script type="module" src="src/main.js"></script>
 </body>

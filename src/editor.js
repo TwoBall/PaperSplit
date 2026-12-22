@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import { elements } from './dom.js';
 import { getDefaultSplits } from './split-utils.js';
+import { renderIcon } from './icons.js';
 
 /**
  * 获取或初始化当前页面的配置
@@ -84,11 +85,11 @@ export function renderSplitLines() {
         });
 
         // 更新按钮状态：显示取消
-        elements.toggleSealLineBtn.innerHTML = '<span class="material-icons">close</span> 取消去除';
+        elements.toggleSealLineBtn.innerHTML = `${renderIcon('close')} <span>取消去除</span>`;
         elements.toggleSealLineBtn.classList.add('active-state');
     } else {
         // 更新按钮状态：显示添加
-        elements.toggleSealLineBtn.innerHTML = '<span class="material-icons">format_shapes</span> 去除密封线';
+        elements.toggleSealLineBtn.innerHTML = `${renderIcon('format_shapes')} <span>去除密封线</span>`;
         elements.toggleSealLineBtn.classList.remove('active-state');
     }
 
@@ -178,6 +179,7 @@ function createLineElement(initialX, type, onUpdate, getBounds) {
         onDragStart(e.touches[0].clientX);
         document.addEventListener('touchmove', onTouchMove, { passive: false });
         document.addEventListener('touchend', onTouchEnd);
+        document.addEventListener('touchcancel', onTouchEnd);
     };
 
     const onTouchMove = (e) => {
@@ -190,6 +192,7 @@ function createLineElement(initialX, type, onUpdate, getBounds) {
         onDragEnd();
         document.removeEventListener('touchmove', onTouchMove);
         document.removeEventListener('touchend', onTouchEnd);
+        document.removeEventListener('touchcancel', onTouchEnd);
     };
 
     lineEl.addEventListener('mousedown', onMouseDown);

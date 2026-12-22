@@ -38,7 +38,7 @@ export function transformCanvas(source, { rotation = 0, flipHorizontal = false, 
 }
 
 /** 渲染经过方向调整的页面，width/height 为调整后、缩放前的尺寸。 */
-export async function renderPageCanvas(pageIndex, { scale = 1, maxWidth = Infinity, maxHeight = Infinity } = {}) {
+export async function renderPageCanvas(pageIndex, { scale = 1, maxWidth = Infinity, maxHeight = Infinity, pixelRatio = 1 } = {}) {
     const { isPdf, pdfDoc, fileData } = state;
     const transform = { ...state.pageTransforms[pageIndex] };
     let page, image, size;
@@ -59,15 +59,24 @@ export async function renderPageCanvas(pageIndex, { scale = 1, maxWidth = Infini
     const sideways = (transform.rotation || 0) % 180 !== 0;
     const width = sideways ? size.height : size.width;
     const height = sideways ? size.width : size.height;
-    const fittedScale = Math.max(0.001, Math.min(scale, maxWidth / width, maxHeight / height));
+    const safeMaxWidth = Number.isFinite(maxWidth) ? Math.max(1, maxWidth) : Infinity;
+    const safeMaxHeight = Number.isFinite(maxHeight) ? Math.max(1, maxHeight) : Infinity;
+    const fittedScale = Math.max(0.001, Math.min(scale, safeMaxWidth / width, safeMaxHeight / height));
+    const displayWidth = Math.max(1, Math.round(width * fittedScale));
+    const displayHeight = Math.max(1, Math.round(height * fittedScale));
+    const safeDpr = Math.max(1, Math.min(Number(pixelRatio) || 1, 2));
+    // 高分屏按 DPR 提升渲染清晰度，同时限制单边像素上限以防移动端 WebView 内存溢出
+    const effectiveScale = safeDpr > 1
+        ? Math.min(fittedScale * safeDpr, 4096 / Math.max(size.width, size.height, 1))
+        : fittedScale;
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(size.width * fittedScale));
-    canvas.height = Math.max(1, Math.round(size.height * fittedScale));
+    canvas.width = Math.max(1, Math.round(size.width * effectiveScale));
+    canvas.height = Math.max(1, Math.round(size.height * effectiveScale));
     const context = canvas.getContext('2d');
     if (isPdf) {
-        await page.render({ canvasContext: context, viewport: page.getViewport({ scale: fittedScale }) }).promise;
+        await page.render({ canvasContext: context, viewport: page.getViewport({ scale: effectiveScale }) }).promise;
     } else {
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
     }
-    return { canvas: transformCanvas(canvas, transform), width, height };
+    return { canvas: transformCanvas(canvas, transform), width, height, displayWidth, displayHeight };
 }

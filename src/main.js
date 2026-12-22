@@ -5,6 +5,7 @@ import { changePage, renderCurrentPage } from './viewer.js';
 import { toggleSealLine, applySplitToType, applySplitToAll, setColumnCount } from './editor.js';
 import { exportPdf } from './exporter.js';
 import { selectAllPages, transformPages } from './page-tools.js';
+import { disableWeChatFontScaling, isWeChatBrowser, shouldRerenderOnResize } from './wechat-compat.js';
 
 /**
  * 初始化所有事件监听器
@@ -33,6 +34,29 @@ function initEventListeners() {
     elements.applyToTypeBtn.addEventListener('click', () => applySplitToType());
     elements.applyToAllBtn.addEventListener('click', () => applySplitToAll());
     elements.exportBtn.addEventListener('click', exportPdf);
+
+    // 微信内置浏览器适配：禁止字体缩放、显示引导提示条与导出弹窗关闭逻辑
+    disableWeChatFontScaling();
+    if (isWeChatBrowser() && elements.wechatBanner) {
+        elements.wechatBanner.classList.remove('hidden');
+    }
+    if (elements.closeWechatBannerBtn && elements.wechatBanner) {
+        elements.closeWechatBannerBtn.addEventListener('click', () => {
+            elements.wechatBanner.classList.add('hidden');
+        });
+    }
+    if (elements.closeWechatExportModalBtn && elements.wechatExportModal) {
+        elements.closeWechatExportModalBtn.addEventListener('click', () => {
+            elements.wechatExportModal.classList.add('hidden');
+        });
+    }
+    if (elements.wechatExportModal) {
+        elements.wechatExportModal.addEventListener('click', (e) => {
+            if (e.target === elements.wechatExportModal) {
+                elements.wechatExportModal.classList.add('hidden');
+            }
+        });
+    }
 
     window.addEventListener('resize', handleResize);
 
@@ -82,7 +106,17 @@ function handleDrop(e) {
  * 使用防抖，避免拖动窗口时高频触发并发渲染
  */
 let resizeTimer = null;
+let lastWidth = window.innerWidth;
+let lastHeight = window.innerHeight;
+
 function handleResize() {
+    const nextWidth = window.innerWidth;
+    const nextHeight = window.innerHeight;
+    const shouldRerender = shouldRerenderOnResize(lastWidth, lastHeight, nextWidth, nextHeight);
+    lastWidth = nextWidth;
+    lastHeight = nextHeight;
+
+    if (!shouldRerender) return;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
         if (state.pdfDoc || state.fileData) {

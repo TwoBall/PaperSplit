@@ -4,6 +4,8 @@ import { elements } from './dom.js';
 import { getPageConfig } from './editor.js';
 import { renderPageCanvas } from './page-renderer.js';
 import { updatePageControls } from './viewer.js';
+import { renderIcon } from './icons.js';
+import { isWeChatBrowser } from './wechat-compat.js';
 import {
     A4_HEIGHT_MM,
     A4_WIDTH_MM,
@@ -16,6 +18,8 @@ import {
 const EXPORT_SCALE = 2;
 const DETECT_SCALE = 0.5;
 const DETECT_MAX_IMAGE_SIDE = 900;
+
+let lastWechatBlobUrl = null;
 
 /**
  * 渲染用于导出的高清、方向已校正 Canvas
@@ -214,7 +218,28 @@ export async function exportPdf() {
             alert('没有可导出的内容');
             return;
         }
-        doc.save(`${state.fileName}(A4).pdf`);
+        const outputFileName = `${state.fileName}(A4).pdf`;
+        if (isWeChatBrowser() && elements.wechatExportModal && elements.wechatPreviewLink) {
+            const blob = doc.output('blob');
+            if (lastWechatBlobUrl) {
+                URL.revokeObjectURL(lastWechatBlobUrl);
+            }
+            const url = URL.createObjectURL(blob);
+            lastWechatBlobUrl = url;
+            if (elements.wechatExportFileName) {
+                elements.wechatExportFileName.textContent = outputFileName;
+            }
+            elements.wechatPreviewLink.href = url;
+            elements.wechatPreviewLink.download = outputFileName;
+            elements.wechatExportModal.classList.remove('hidden');
+            try {
+                doc.save(outputFileName);
+            } catch {
+                // 微信内置浏览器拦截直接下载时仍可通过弹窗引导用户预览/外链打开
+            }
+        } else {
+            doc.save(outputFileName);
+        }
 
     } catch (e) {
         console.error(e);
@@ -222,6 +247,6 @@ export async function exportPdf() {
     } finally {
         state.isExporting = false;
         updatePageControls();
-        elements.exportBtn.innerHTML = '<span class="material-icons">save_alt</span> 导出为 PDF (A4)';
+        elements.exportBtn.innerHTML = `${renderIcon('save_alt')} <span>导出为 PDF (A4)</span>`;
     }
 }

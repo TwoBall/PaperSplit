@@ -13,8 +13,8 @@
     --surface-color: #ffffff;
     --bg-color: #f8fafc;
 
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 
     --radius: 8px;
     --header-height: 64px;
@@ -30,14 +30,176 @@
     outline: none;
 }
 
+html {
+    height: 100%;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+}
+
 body {
-    font-family: 'Outfit', -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     background-color: var(--bg-color);
     color: var(--text-main);
     height: 100vh;
+    height: 100dvh;
+    width: 100%;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Inline SVG Icons */
+.ui-icon {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    fill: currentColor;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+/* Visually hidden input (avoids display:none issues in Android WeChat WebView) */
+.sr-only-input {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* WeChat Notice Banner */
+.wechat-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #eef2ff;
+    border-bottom: 1px solid #c7d2fe;
+    color: #3730a3;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    flex-shrink: 0;
+    z-index: 60;
+}
+
+.wechat-banner.hidden {
+    display: none;
+}
+
+.wechat-banner-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--primary-color);
+}
+
+.wechat-banner-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.wechat-banner-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #4f46e5;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.wechat-banner-close:active {
+    background: rgba(99, 102, 241, 0.12);
+}
+
+.wechat-banner-close .ui-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* WeChat Export Helper Modal */
+.wechat-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1200;
+}
+
+.wechat-modal.hidden {
+    display: none;
+}
+
+.wechat-modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface-color);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wechat-modal-card h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.wechat-modal-filename {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    background: #eef2ff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    word-break: break-all;
+}
+
+.wechat-modal-desc {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.wechat-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.wechat-modal-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-decoration: none;
+    font-size: 0.875rem;
 }
 
 /* ==========================================================================
@@ -70,10 +232,11 @@ body {
 }
 
 .logo-icon {
-    font-size: 28px;
+    width: 38px;
+    height: 38px;
     color: white;
     background: var(--primary-gradient);
-    padding: 6px;
+    padding: 7px;
     border-radius: 8px;
 }
 
@@ -129,8 +292,8 @@ body {
 .main-layout {
     display: flex;
     flex: 1;
+    min-height: 0;
     overflow: hidden;
-    height: calc(100vh - var(--header-height));
 }
 
 /* Left Panel: Thumbnails */
@@ -256,6 +419,12 @@ body {
     margin-bottom: 4px;
 }
 
+.panel-section h3 .ui-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--primary-color);
+}
+
 .panel-divider {
     height: 1px;
     background-color: var(--border-color);
@@ -279,6 +448,13 @@ body {
     transition: all 0.2s;
     font-family: inherit;
     font-size: 0.95rem;
+    touch-action: manipulation;
+    white-space: nowrap;
+}
+
+.btn.small-btn {
+    padding: 6px 12px;
+    font-size: 0.875rem;
 }
 
 .btn:disabled {
@@ -359,16 +535,18 @@ body {
 
 .btn.icon-only {
     padding: 4px;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
-.btn.icon-only .material-icons {
-    font-size: 18px;
+.btn.icon-only .ui-icon {
+    width: 18px;
+    height: 18px;
 }
 
 .large-btn {
@@ -395,8 +573,10 @@ body {
 
 .btn-group .btn {
     flex: 1;
+    min-width: 0;
     font-size: 0.85rem;
     padding: 8px;
+    white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -497,6 +677,8 @@ body {
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
     cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat: no-repeat;
@@ -544,6 +726,7 @@ body {
     right: 0;
     bottom: 0;
     background: rgba(99, 102, 241, 0.05);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     z-index: 1000;
     display: flex;
@@ -560,8 +743,9 @@ body {
     display: none;
 }
 
-.drag-overlay .material-icons {
-    font-size: 64px;
+.drag-overlay .ui-icon {
+    width: 60px;
+    height: 60px;
     margin-bottom: 16px;
 }
 
@@ -577,7 +761,7 @@ body {
     align-items: center;
     justify-content: center;
     width: 100%;
-    max-width: 600px;
+    max-width: 560px;
     min-height: 300px;
     color: var(--text-secondary);
     border: 3px dashed #cbd5e1;
@@ -585,11 +769,12 @@ body {
     background: #f8fafc;
     padding: 32px;
     text-align: center;
-    margin: auto;
+    margin: 0 auto;
 }
 
-.empty-state .material-icons {
-    font-size: 64px;
+.empty-state .ui-icon {
+    width: 60px;
+    height: 60px;
     color: #cbd5e1;
     margin-bottom: 16px;
 }
@@ -606,11 +791,14 @@ body {
    ========================================================================== */
 .canvas-wrapper {
     position: relative;
-    display: inline-block;
+    width: 100%;
+    max-width: 100%;
 }
 
 .canvas-wrapper canvas {
     display: block;
+    max-width: 100%;
+    height: auto;
 }
 
 .split-line {
@@ -622,6 +810,8 @@ body {
     cursor: col-resize;
     transform: translateX(-50%);
     touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
     /* 防止浏览器默认触摸行为 */
 }
 
@@ -640,7 +830,7 @@ body {
 .split-line.split {
     background-color: #ef4444;
     box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
-    z-index: 101;
+    z-index: 25;
 }
 
 /* 密封线 (灰色虚线) */
@@ -650,9 +840,9 @@ body {
     border-left: 2px dashed #64748b;
 }
 
-/* 拖拽手柄: ↔ 箭头样式 */
+/* 拖拽手柄: ↔ 文本箭头样式（避免微信渲染成彩色 Emoji） */
 .split-line::after {
-    content: '↔';
+    content: '\2194\FE0E';
     position: absolute;
     top: 50%;
     left: 50%;
@@ -660,7 +850,7 @@ body {
 
     background-color: white;
     color: inherit;
-    font-family: monospace;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     font-weight: bold;
     font-size: 16px;
 
@@ -692,17 +882,37 @@ body {
     cursor: grabbing;
 }
 
+.footer-actions {
+    padding-bottom: 16px;
+}
+
 /* ==========================================================================
    Responsive Design (Mobile)
    ========================================================================== */
 @media (max-width: 768px) {
+    html {
+        height: auto;
+        min-height: 100%;
+    }
+
     body {
-        height: 100%;
-        overflow: auto;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .app-container {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible;
     }
 
     .main-layout {
         flex-direction: column;
+        flex: none;
         height: auto;
         overflow: visible;
     }
@@ -711,8 +921,8 @@ body {
     .navbar {
         height: auto;
         flex-wrap: wrap;
-        padding: 12px;
-        gap: 12px;
+        padding: 10px 12px;
+        gap: 10px;
     }
 
     .branding .logo-text {
@@ -728,37 +938,60 @@ body {
         order: 3;
         width: 100%;
         margin: 0;
+        gap: 8px;
         justify-content: space-between;
         background: #f8fafc;
         border: 1px solid var(--border-color);
         border-radius: 8px;
-        padding: 8px;
+        padding: 6px 8px;
+    }
+
+    .top-nav-controls .v-divider {
+        display: none;
     }
 
     /* Left Panel - Thumbnails (Horizontal Scroll) */
     .left-panel {
         width: 100%;
         min-width: 0;
-        height: 120px;
+        height: auto;
+        min-height: 96px;
+        max-height: 132px;
         flex-direction: row;
+        align-items: center;
         overflow-x: auto;
         overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
         border-right: none;
         border-bottom: 1px solid var(--border-color);
-        padding: 10px;
+        padding: 10px 12px;
+        gap: 10px;
     }
 
     .thumbnail-item {
-        min-width: 80px;
-        width: 80px;
+        min-width: 84px;
+        width: 84px;
+        flex-shrink: 0;
+        align-self: center;
         display: flex;
         flex-direction: column;
     }
 
     /* Center Panel - Canvas */
     .center-panel {
-        min-height: 50vh;
-        padding: 10px;
+        min-height: 36vh;
+        min-height: 36dvh;
+        padding: 12px;
+        overflow: hidden;
+    }
+
+    .empty-state {
+        min-height: 200px;
+        padding: 20px 14px;
+    }
+
+    .empty-state .large-btn {
+        margin-top: 16px;
     }
 
     /* Right Panel - Tools (Stack at Bottom) */
@@ -767,9 +1000,8 @@ body {
         border-left: none;
         border-top: 1px solid var(--border-color);
         height: auto;
-        overflow-y: visible;
-        padding-bottom: 80px;
-        /* Space for sticky footer */
+        overflow: visible;
+        padding: 16px 16px 0;
     }
 
     .tools-grid {
@@ -778,17 +1010,50 @@ body {
         gap: 12px;
     }
 
+    /* Prevent iOS WeChat auto-zoom when focusing selects */
+    .select-input {
+        font-size: 16px;
+    }
+
+    /* Compact single-row export option inside sticky footer */
+    .export-options {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 0;
+    }
+
+    .export-options .sub-label {
+        margin-bottom: 0;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .footer-actions .select-input {
+        flex: 1;
+        min-width: 0;
+        padding: 7px 28px 7px 10px;
+    }
+
     /* Sticky Footer Buttons */
     .footer-actions {
+        position: -webkit-sticky;
         position: sticky;
         bottom: 0;
-        background: white;
-        padding: 12px;
+        gap: 8px;
+        background: var(--surface-color);
+        padding: 10px 16px;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         border-top: 1px solid var(--border-color);
-        z-index: 100;
-        margin: -16px;
-        margin-top: 16px;
-        width: calc(100% + 32px);
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+        z-index: 60;
+        margin: 12px -16px 0;
+        width: auto;
+    }
+
+    .footer-actions .btn.success.large {
+        padding: 10px 16px;
+        font-size: 0.95rem;
     }
 }
 

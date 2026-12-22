@@ -76,18 +76,27 @@ export async function renderCurrentPage() {
     const myToken = ++renderToken;
 
     if (!state.pdfDoc && !state.fileData) return;
-    const { canvas } = await renderPageCanvas(state.currentPage, {
+    const isMobile = window.innerWidth <= 768;
+    const maxWidth = Math.max(120, elements.canvasContainer.clientWidth - (isMobile ? 24 : 40));
+    const maxHeight = isMobile
+        ? Math.max(240, Math.round(window.innerHeight * 0.65))
+        : Math.max(120, elements.canvasContainer.clientHeight - 40);
+    const { canvas, displayWidth, displayHeight } = await renderPageCanvas(state.currentPage, {
         scale: state.isPdf ? 1.5 : 1,
-        maxWidth: elements.canvasContainer.clientWidth - 40,
-        maxHeight: elements.canvasContainer.clientHeight - 40
+        maxWidth,
+        maxHeight,
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     });
 
     // 渲染期间若有更新的渲染请求（翻页/缩放），则放弃本次结果
     if (myToken !== renderToken) return;
 
+    canvas.style.width = `${displayWidth}px`;
+    canvas.style.height = `${displayHeight}px`;
+
     elements.canvasWrapper.innerHTML = ''; // 清除旧的 Canvas 和裁切线
-    elements.canvasWrapper.style.width = `${canvas.width}px`;
-    elements.canvasWrapper.style.height = `${canvas.height}px`;
+    elements.canvasWrapper.style.width = `${displayWidth}px`;
+    elements.canvasWrapper.style.height = `${displayHeight}px`;
     elements.canvasWrapper.appendChild(canvas);
 
     // 恢复或添加默认裁切线

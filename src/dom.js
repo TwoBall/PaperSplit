@@ -27,5 +27,13 @@ export const elements = {
     canvasContainer: document.getElementById('canvasContainer'),
     canvasWrapper: document.getElementById('canvasWrapper'),
     emptyState: document.getElementById('emptyState'),
-    dragOverlay: document.getElementById('dragOverlay')
+    dragOverlay: document.getElementById('dragOverlay'),
+
+    // WeChat compatibility UI
+    wechatBanner: document.getElementById('wechatBanner'),
+    closeWechatBannerBtn: document.getElementById('closeWechatBannerBtn'),
+    wechatExportModal: document.getElementById('wechatExportModal'),
+    wechatExportFileName: document.getElementById('wechatExportFileName'),
+    wechatPreviewLink: document.getElementById('wechatPreviewLink'),
+    closeWechatExportModalBtn: document.getElementById('closeWechatExportModalBtn')
 };
