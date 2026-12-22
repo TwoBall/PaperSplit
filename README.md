@@ -24,7 +24,7 @@
     *   **Apply to Same Type**: One-click apply settings to all Odd or all Even pages.
     *   **Apply to All**: Apply current configuration to every page.
 *   **HD Export**: Generates high-quality A4 PDF documents using `jsPDF`, with selectable page-fit modes (standard A4 with margins, auto-trim uniform scaling, stretch-to-fill, or original crop size).
-*   **Responsive Design**: Works perfectly on both PC and mobile devices.
+*   **Responsive & WeChat Ready**: Works smoothly on PC, mobile, and WeChat's built-in browser — zero external font/CDN dependencies, locally bundled PDF.js legacy worker, and in-app export guidance.
 
 ### 🚀 Quick Start
 
@@ -70,7 +70,7 @@ Open the local URL shown in the terminal (usually `http://localhost:5173`).
     *   **同类页**：一键应用当前配置到所有奇数页或所有偶数页。
     *   **所有页**：一键应用到文档所有页面。
 *   **高清导出**：基于 `jsPDF` 生成高质量的 A4 PDF 文档，并可选择导出尺寸适配方式（标准A4等比留白 / 去白边等比放大 / 拉伸填满 / 原始裁剪尺寸）。
-*   **响应式设计**：完美适配 PC 和移动端操作，手机上也能轻松处理试卷。
+*   **响应式与微信兼容**：适配 PC、移动端及微信内置浏览器——零外链图标字体、本地打包 PDF.js legacy worker、防字体缩放并提供微信内导出引导。
 
 ### 🚀 快速开始
 
@@ -100,7 +100,7 @@ npm run dev
 
 *   **Core**: Native JavaScript (ES6 Modules)
 *   **PDF Processing**: `pdfjs-dist` (Rendering), `jspdf` (Generation)
-*   **Styling**: CSS3 (Flexbox/Grid), Material Icons, Google Fonts
+*   **Styling**: CSS3 (Flexbox/Grid), Inline SVG Icons, System Font Stack
 *   **Build**: Vite
 
 ## �📂 Project Structure / 项目结构
@@ -120,6 +120,8 @@ npm run dev
 │   ├── viewer.js       # Canvas & Thumbnail Rendering
 │   ├── editor.js       # Split/Seal Line Logic
 │   ├── split-utils.js  # Column Split/Slice & Auto-Trim Math
+│   ├── icons.js        # Inline SVG Icon Helpers
+│   ├── wechat-compat.js # WeChat Browser Detection & Compatibility
 │   └── exporter.js     # PDF Export Logic
 ├── tests/              # Unit Tests
 └── DEPLOY.md           # Deployment Guide
@@ -132,6 +134,12 @@ npm run dev
 MIT License
 
 ## 📅 Changelog / 更新日志
+
+### 2026-12-22 (WeChat Built-in Browser Compatibility & Layout Fixes / 微信内置浏览器兼容与显示修复)
+- **Zero External Fonts/CDNs**: Replaced Google Fonts and Material Icons external links with inline SVGs (`src/icons.js`) and a system font stack, preventing slow loads, blank screens, and raw English icon text inside WeChat. 移除 Google Fonts 与 Material Icons 外链，改为内联 SVG 图标（`src/icons.js`）与系统字体栈，解决微信内置浏览器加载慢、白屏及图标退化为英文原词的问题。
+- **Bundled Legacy PDF.js Worker & HiDPI Preview**: Switched to `pdfjs-dist/legacy/build/pdf.mjs` with a locally bundled worker (no `unpkg.com` dependency), added build target `['es2020', 'chrome87', 'safari14']`, and enabled DPR-aware preview rendering (capped at 2x / 4096 px max side). 切换至 `pdfjs-dist/legacy` 并本地打包 worker（不再依赖 `unpkg.com`），构建目标设为 `['es2020', 'chrome87', 'safari14']`，预览画布支持按 `devicePixelRatio` 清晰渲染（上限 2x / 单边 4096px）。
+- **Mobile & WeChat WebView Layout**: Fixed `.split-line.split` z-index stacking below the header and sticky footer, disabled WeChat font scaling via `WeixinJSBridge` and `-webkit-text-size-adjust`, added `-webkit-appearance: none` and mobile `16px` select text (prevents iOS auto-zoom), forced text presentation (`\2194\FE0E`) on drag handles, handled `touchcancel`, ignored mobile height-only resize jitter, added `safe-area-inset-bottom` with a compact single-row sticky footer (`108px` on `375px` mobile), and added desktop right-panel bottom spacing (`32px`). 修复分割线层级遮挡顶栏/底栏、禁用微信字体缩放、修复 iOS 下拉框双箭头与聚焦自动放大、拖拽手柄防 Emoji 化、补齐 `touchcancel`、忽略移动端仅高度变化导致的重绘闪烁、适配底部安全区并将移动端吸底栏紧凑化（`375px` 下高度 `108px`），同时补充桌面端右侧面板底部留白。
+- **WeChat File Picker & Export Guidance**: Added file-extension fallback for empty/`application/octet-stream` MIME types (`src/wechat-compat.js`), switched hidden file input to `.sr-only-input`, added a dismissible WeChat notice banner, and added an export preview/open-in-browser modal when exporting inside WeChat. 新增扩展名兜底识别以兼容微信空/`octet-stream` MIME（`src/wechat-compat.js`），隐藏文件输入框改为 `.sr-only-input`，新增可关闭的微信提示条及导出预览/外部浏览器打开引导弹窗。
 
 ### 2026-12-17 (Page Orientation, Three-Column Support & Auto-Trim / 页面方向、三栏支持与去白边放大)
 - **Page Orientation**: Added per-page 90° left/right rotation, horizontal/vertical flipping, reset, and thumbnail checkbox batch selection; preview, thumbnails, and export (including auto-trim boundary detection) share the exact same transformed coordinates. 新增单页与批量 90° 旋转、水平/垂直翻转与恢复原始方向，预览、缩略图及导出（含去白边边界检测）保持方向完全一致。
